@@ -1,0 +1,34 @@
+# Secrets and generated proving inputs
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+Prover.toml
+**/Prover.toml
+
+# Build output
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+out/
+**/out/
+target/
+**/target/
+dist/
+**/dist/
+coverage/
+**/coverage/
+__pycache__/
+**/__pycache__/
+*.pyc
+.vercel/
+**/.vercel/
+
+# Local tools and scratch directories
+.tmp-*/
+.DS_Store
+Thumbs.db
+*.log
+e2b.toml

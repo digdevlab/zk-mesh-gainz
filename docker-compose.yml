@@ -1,0 +1,89 @@
+name: zk-mesh-gainz
+
+services:
+  i2pd:
+    image: purplei2p/i2pd:release
+    container_name: zk-mesh-i2pd
+    command: ["--conf=/home/i2pd/conf/i2pd.conf"]
+    volumes:
+      - ./infra/i2pd/i2pd.conf:/home/i2pd/conf/i2pd.conf:ro
+    ports:
+      - "127.0.0.1:4447:4447" # SAM bridge for the Bare client tunnel
+      - "127.0.0.1:4444:4444" # HTTP proxy
+      - "127.0.0.1:7070:7070" # i2pd web console
+    networks:
+      - zk-mesh
+    restart: unless-stopped
+
+  ipfs:
+    image: ipfs/kubo:latest
+    container_name: zk-mesh-ipfs
+    ports:
+      - "127.0.0.1:5001:5001" # Kubo RPC API
+      - "127.0.0.1:8081:8080" # public gateway
+    volumes:
+      - ipfs_data:/data/ipfs
+    healthcheck:
+      test: ["CMD-SHELL", "ipfs id >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+    networks:
+      - zk-mesh
+    restart: unless-stopped
+
+  hyle:
+    image: ghcr.io/hyle-org/hyle:latest
+    container_name: zk-mesh-hyle
+    ports:
+      - "127.0.0.1:4321:4321" # Hyle L1 node / indexer REST API
+    environment:
+      RUST_LOG: info
+      HYLE_HOST: 0.0.0.0
+      HYLE_PORT: "4321"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:4321/v1/info >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - zk-mesh
+    restart: unless-stopped
+
+  b2b-gateway:
+    image: node:22-alpine
+    container_name: zk-mesh-b2b-gateway
+    working_dir: /app
+    command: ["sh", "-c", "npm ci --omit=dev --no-audit --no-fund && node orchestrator-hermes/b2b-gateway.js"]
+    volumes:
+      - ./:/app
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      HYLE_NODE_URL: http://hyle:4321
+      IPFS_API_URL: http://ipfs:5001
+      I2P_SAM_HOST: i2pd
+      I2P_SAM_PORT: "4447"
+      # These values are injected from the shell, never from a .env file.
+      E2B_API_KEY: ${E2B_API_KEY:-}
+      E2B_TEMPLATE_ID: ${E2B_TEMPLATE_ID:-web3-zk-agent}
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      NILLION_STORAGE_API_URL: ${NILLION_STORAGE_API_URL:-}
+      NILLION_API_KEY: ${NILLION_API_KEY:-}
+    depends_on:
+      hyle:
+        condition: service_started
+      ipfs:
+        condition: service_started
+    networks:
+      - zk-mesh
+    restart: unless-stopped
+
+volumes:
+  ipfs_data:
+
+networks:
+  zk-mesh:
+    driver: bridge

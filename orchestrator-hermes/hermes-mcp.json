@@ -1,0 +1,47 @@
+{
+  "schema": "zk-mesh-gainz/hermes-mcp/v1",
+  "name": "zk-mesh-gainz",
+  "description": "ZK-Mesh x GAINZ gateway tools for agent wallet pre-flight checks, E2B proving, and Hyle settlement.",
+  "transport": "http",
+  "base_url": "http://127.0.0.1:8080",
+  "auth": {
+    "type": "api-key",
+    "header": "x-api-key",
+    "env_var": "B2B_API_KEY"
+  },
+  "mcpServers": {
+    "zk-mesh-gainz": {
+      "command": "node",
+      "args": ["orchestrator-hermes/b2b-gateway.js"],
+      "env": {
+        "PORT": "8080",
+        "E2B_API_KEY": "${E2B_API_KEY}",
+        "E2B_TEMPLATE_ID": "${E2B_TEMPLATE_ID}",
+        "HYLE_NODE_URL": "${HYLE_NODE_URL}",
+        "HYLE_EXPLORER_URL": "${HYLE_EXPLORER_URL}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "zk_mesh_network_state",
+      "description": "Read the current agent spend, Poseidon state commitment, E2B template, and Hyle contract.",
+      "method": "GET",
+      "path": "/v1/network-state",
+      "query": {
+        "agent_id": "optional agent identifier"
+      }
+    },
+    {
+      "name": "zk_mesh_transfer",
+      "description": "Run GAINZ pre-flight checks, then prove the policy and state transition in an E2B microVM and submit it to Hyle L1.",
+      "method": "POST",
+      "path": "/v1/transfer",
+      "body": {
+        "agent_id": "optional agent identifier",
+        "tx_amount": "positive integer amount in micro-units",
+        "recipient": "allowlisted recipient name or raw recipient_hi/recipient_lo fields"
+      }
+    }
+  ]
+}

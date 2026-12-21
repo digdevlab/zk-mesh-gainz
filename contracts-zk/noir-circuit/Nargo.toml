@@ -1,0 +1,7 @@
+[package]
+name = "policy_and_agent"
+type = "bin"
+authors = ["ZK-Mesh x GAINZ"]
+entry = "src/policy_and_agent.nr"
+
+[dependencies]

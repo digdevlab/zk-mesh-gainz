@@ -1,0 +1,21 @@
+{
+  "name": "zk-mesh-gainz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZK-Mesh x GAINZ: verifiable and confidential execution runtime for autonomous AI agent wallets",
+  "type": "module",
+  "scripts": {
+    "gateway": "node orchestrator-hermes/b2b-gateway.js",
+    "audit:zero-env": "bash scripts/audit-zero-env.sh",
+    "check:js": "node scripts/check-js.mjs",
+    "check:py": "python scripts/check-py.py",
+    "test:gateway": "node scripts/test-gateway.mjs"
+  },
+  "dependencies": {
+    "@e2b/code-interpreter": "^2.9.1",
+    "poseidon-lite": "^0.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

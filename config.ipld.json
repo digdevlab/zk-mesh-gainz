@@ -1,0 +1,99 @@
+{
+  "schema": "zk-mesh-gainz/config/v1",
+  "gateway_url": "http://127.0.0.1:8080",
+  "e2b_template_id": "uqmi203qw4f8bmk81rra",
+  "network": "hyle-localnet",
+  "e2b": {
+    "template_name": "web3-zk-agent",
+    "template_id": "uqmi203qw4f8bmk81rra",
+    "circuit_dir": "/opt/zk-mesh/noir-circuit",
+    "prove_script": "/opt/zk-mesh/scripts/prove_and_submit.py",
+    "max_concurrent_sandboxes": 10
+  },
+  "secrets_vault": {
+    "store_id": "replace-with-nillion-store-id",
+    "backend": "nillion-mpc",
+    "secret_names": ["E2B_API_KEY", "CEREBRAS_API_KEY", "AGENT_SALT"],
+    "policy": "sealed-in-mpc-loaded-into-ephemeral-ram"
+  },
+  "hyle": {
+    "node_url": "http://127.0.0.1:4321",
+    "explorer_url": "http://127.0.0.1:4321",
+    "contract_name": "agent_verifier",
+    "verifier": "noir",
+    "program_id_path": "contracts-zk/noir-circuit/target/vk",
+    "initial_state_digest": "0x1e230a838d516c9e4c871ec5cebeead354936da6197f317c1a06818e0d66b3a1",
+    "initial_state_digest_decimal": "13631297668864245540626456098222298507832975123326501067577084560253435425697"
+  },
+  "ipfs": {
+    "api_url": "http://127.0.0.1:5001",
+    "gateway_url": "http://127.0.0.1:8081",
+    "manifest_cid": "bafyplaceholder"
+  },
+  "i2p": {
+    "sam_host": "127.0.0.1",
+    "sam_port": 4447,
+    "http_proxy": "http://127.0.0.1:4444"
+  },
+  "zk": {
+    "circuit": "policy_and_agent",
+    "proof_system": "ultrahonk",
+    "oracle_hash": "keccak",
+    "domain": "99279465435976",
+    "state_domain": "306038001242",
+    "agent_id": "agent@zk-mesh.local",
+    "agent_id_hash": "10314810555966255474302643281070457031258820468414785599547663890049024501561",
+    "allowlist_root": "4302200135564283493478047513479818750777177077433621810563986226904013298602",
+    "allowlist": [
+      "10181912920448387368299290189324002613433373937396017770129085142478061054654",
+      "10978368972369777108440998832924292047283185966469743522033242196235356340024",
+      "7672755026892342971874507233645086321413509251760276592002749042158200521360",
+      "4737334287941956802830769426863432408510352380436379141123414602508478414316"
+    ],
+    "recipients": [
+      {
+        "name": "api.provider.agent",
+        "hi": "129518786171597264458035165264642926437",
+        "lo": "28276",
+        "digest": "10181912920448387368299290189324002613433373937396017770129085142478061054654"
+      },
+      {
+        "name": "compute.provider.agent",
+        "hi": "132172136226555496273766133271439369586",
+        "lo": "50995881406068",
+        "digest": "10978368972369777108440998832924292047283185966469743522033242196235356340024"
+      },
+      {
+        "name": "storage.provider.agent",
+        "hi": "153465786360476940478157330245394654578",
+        "lo": "50995881406068",
+        "digest": "7672755026892342971874507233645086321413509251760276592002749042158200521360"
+      },
+      {
+        "name": "data.provider.agent",
+        "hi": "133428812832787503597236900933003010407",
+        "lo": "6647412",
+        "digest": "4737334287941956802830769426863432408510352380436379141123414602508478414316"
+      }
+    ]
+  },
+  "gainz": {
+    "unit": "micro",
+    "decimals": 6,
+    "per_tx_cap": 5000000,
+    "daily_cap": 10000000,
+    "window_model": "rolling_24h",
+    "rules": {
+      "1": "tx_amount > 0 and tx_amount <= per_tx_cap",
+      "6": "recipient must be in the private allowlist",
+      "8": "spent_in_window + tx_amount <= daily_cap"
+    }
+  },
+  "billing": {
+    "hyperlane_mailbox": "0x0000000000000000000000000000000000000000",
+    "local_domain": 1,
+    "remote_domain": 1,
+    "price_per_proof_wei": "1000000000000000",
+    "marketplace_royalty_bps": 2000
+  }
+}

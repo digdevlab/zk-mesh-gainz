@@ -1,0 +1,7 @@
+{
+  "name": "zk-mesh-gainz-bare-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dependency-free Bare client modules for ZK-Mesh x GAINZ",
+  "type": "commonjs"
+}
