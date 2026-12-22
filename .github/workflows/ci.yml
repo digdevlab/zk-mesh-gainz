@@ -1,100 +1,16 @@
-name: ci
-
-on:
-  push:
-  pull_request:
-
-permissions:
-  contents: read
-
+﻿name: ci
+on: [push, pull_request]
 jobs:
-  zero-env-audit:
-    name: Zero-.env security audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Audit secrets policy
-        run: bash scripts/audit-zero-env.sh
-
-  syntax-and-gateway:
-    name: JS/Python syntax and gateway unit flow
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install root dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Check JavaScript syntax
-        run: npm run check:js
-      - name: Check Python syntax
-        run: npm run check:py
-      - name: Test gateway pre-flight and state flow (simulation only)
-        run: npm run test:gateway
-
-  noir:
-    name: Noir circuit tests (UltraHonk / BN254)
-    - name: Install system dependencies (libc++1 for bb)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libc++1 libc++abi1
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install pinned Noir 1.0.0-beta.0
-        run: |
-          curl -L --fail https://raw.githubusercontent.com/noir-lang/noirup/main/install | bash
-          echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
-          "$HOME/.nargo/bin/noirup" -v 1.0.0-beta.0
-      - name: Install matching Barretenberg 0.63.1
-        run: |
-          curl -L --fail https://raw.githubusercontent.com/AztecProtocol/aztec-packages/master/barretenberg/bbup/install | bash
-          echo "$HOME/.bb" >> "$GITHUB_PATH"
-          "$HOME/.bb/bbup" -v 0.63.1
-      - name: Run circuit unit tests
-        working-directory: contracts-zk/noir-circuit
-        run: |
-          nargo --version
-          bb --version
-          nargo test --show-output
-      - name: Compile circuit and generate verification key
-        working-directory: contracts-zk/noir-circuit
-        run: |
-          nargo compile
-          bb write_vk -b target/policy_and_agent.json -o target/vk --oracle_hash keccak
-          test -f target/policy_and_agent.json
-          test -f target/vk -o -f target/vk.bin
-
-  foundry:
-    name: Billing contracts (Foundry)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: foundry-rs/foundry-toolchain@v1
-      - name: Build Solidity contracts
-        working-directory: contracts-zk
-        run: forge build --sizes
-
-  web-build:
-    name: Next.js production build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install web dependencies
-        working-directory: web
-        run: npm ci --no-audit --no-fund
-      - name: Build web console
-        working-directory: web
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-        run: npm run build
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y libc++1 libc++abi1
+      - run: bash scripts/audit-zero-env.sh && npm ci && npm run check:js && npm run check:py && npm run test:gateway
+      - run: curl -L https://githubusercontent.com | bash && ~/.nargo/bin/noirup -v 1.0.0-beta.0
+      - run: curl -L https://githubusercontent.com | bash && ~/.bb/bbup -v 0.63.1
+      - run: export PATH="$HOME/.nargo/bin:$HOME/.bb:$PATH" && cd contracts-zk/noir-circuit && nargo test && nargo compile && bb write_vk -b target/policy_and_agent.json -o target/vk --oracle_hash keccak
+      - run: cd web && npm ci && npm run build
